@@ -11,3 +11,4 @@ _ko_strings.txt
 *.log
 *.pyc
 _t/
+node_modules
