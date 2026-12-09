@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formcheck — 공문 한 장, 서식부터 맞춘다</title>
+<meta name="description" content="기안문을 붙여넣으면 항목 부호 단계·순서, 날짜·시각 표기, 금액 병기, 두문·붙임·끝 표시, 긴 문장과 상투어, 괄호·부호를 줄 번호와 함께 짚고 고친 미리보기와 점검표를 만듭니다. 문서는 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/formcheck/">
+<meta name="theme-color" content="#f4f4f1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Formcheck">
+<meta property="og:title" content="공문 한 장, 서식부터 맞춘다">
+<meta property="og:description" content="항목 부호·날짜·금액·붙임·끝 표시·문장을 줄 번호와 함께 점검하고 고친 미리보기와 점검표를 만듭니다. 문서는 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/formcheck/">
+<meta property="og:image" content="https://changgi.github.io/formcheck/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Formcheck 화면 — 항목 부호 계층과 교정 표시가 붙은 공문 점검">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Formcheck — 공문 한 장, 서식부터 맞춘다">
+<meta name="twitter:description" content="공문서 서식·표기 점검 — 항목 부호부터 끝 표시까지, 줄 번호로. 브라우저 안에서만.">
+<meta name="twitter:image" content="https://changgi.github.io/formcheck/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :focus-visible { outline: 2px solid #b03a2e; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+</style>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">문서 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Formcheck 홈">
+      <span class="brand__mark" aria-hidden="true">FC</span>
+      <span class="brand__name"><b>Formcheck</b><span>공문서 서식·표기 점검</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">문서</a>
+      <a href="#scorecard">점수</a>
+      <a href="#outline">항목</a>
+      <a href="#sentences">문장</a>
+      <a href="#fixes">할 일</a>
+      <a href="#report">점검표</a>
+      <a href="#method">규칙</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">Official document, line by line</p>
+      <h1 id="hero-title">공문 한 장,<br>서식부터 맞춘다</h1>
+      <p class="lede">기안문을 그대로 넣으면 항목 부호의 단계와 순서가 맞는지, 날짜가 2026. 12. 9. 꼴인지, 금액에 한글 병기가 있는지, 붙임과 끝 표시가 규정대로인지, 문장이 너무 길지 않은지, 괄호와 부호가 짝을 맞추는지 줄 번호와 함께 짚습니다. 고친 미리보기와 점검표를 남깁니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-busy" type="button">바로 점검하기</button>
+        <a class="btn ghost" href="#input">내 문서 넣기</a>
+        <a class="btn ghost" href="#method">판정 규칙</a>
+      </div>
+      <ul class="proof">
+        <li><b>8</b><span>신호</span></li>
+        <li><b>8</b><span>단계 부호</span></li>
+        <li><b>80자</b><span>문장</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 기안문 점검 요약">
+      <div class="specimen__head">
+        <b>표본 · 한빛시 공고 제2026-118호</b>
+        <span>21줄 · 발견 12</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">F</span>
+          <span class="specimen__num">58.0</span>
+          <span class="specimen__unit">/ 100<br>고칠 자리 12곳</span>
+        </div>
+        <ul class="axis-mini" aria-label="여덟 신호">
+          <li data-on="0"><i></i>항목</li>
+          <li data-on="0"><i></i>날짜</li>
+          <li data-on="0"><i></i>금액</li>
+          <li data-on="0"><i></i>두문</li>
+          <li data-on="0"><i></i>붙임</li>
+          <li data-on="0"><i></i>끝</li>
+          <li data-on="0"><i></i>문장</li>
+          <li data-on="0"><i></i>부호</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>고칠 자리</th><th>값</th></tr></thead>
+          <tbody>
+            <tr><td>항목 단계 건너뜀</td><td>1곳</td></tr>
+            <tr><td>날짜 표기</td><td>2곳</td></tr>
+            <tr><td>끝 표시</td><td>1곳</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>항목 <b>18</b></span><span>날짜 <b>2</b></span><span>긴 문장 <b>1</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 문서</p>
+      <h2 id="input-title">기안문을 그대로 넣으세요</h2>
+      <p class="sec__lede">제목·수신·본문·붙임·끝 표시가 있는 기안문이나 시행문이면 됩니다. 한글·워드에서 복사한 본문을 그대로 붙여넣어도 읽습니다. 문서는 저장되지도 전송되지도 않습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>공문 본문</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".txt,.md,text/plain"><span>문서 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-busy-2" type="button">표본 — 손볼 곳이 많은 문서</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 정리된 문서</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">점검하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">공문 본문</label>
+      <textarea id="doc-text" cols="120" rows="18" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">붙여넣은 문서는 보내지 않고 이 화면에서만 읽습니다. 항목 부호는 1., 가., 1), 가), (1), (가) 여섯 단계까지 읽고, 날짜는 2026. 12. 9. 꼴을 기준으로 봅니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 점수</p>
+      <h2 id="score-title">어디부터 고칠까</h2>
+      <p class="sec__lede">점수는 여덟 신호의 합입니다. 점수와 별도로, 이 도구가 판단하지 못한 것(내용의 정확성, 결재 절차, 기관별 서식)을 항상 함께 적습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>점검 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+        <div class="vdist" id="vdist" aria-label="신호 요약"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="signals-note">—</span></div>
+        <div class="axes" id="signal-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="outline" class="sec" aria-labelledby="outline-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 항목</p>
+      <h2 id="outline-title">항목은 여섯 단계까지, 순서대로</h2>
+      <p class="sec__lede">규정의 항목 부호는 1., 가., 1), 가), (1), (가) 순서입니다. 왼쪽 들여쓰기는 단계를 뜻하고, 같은 단계는 숫자·가나다 순으로 올라갑니다. 단계를 건너뛰거나 순서가 어긋난 줄을 표시합니다.</p>
+    </div>
+    <div class="panel">
+      <div class="panel__head"><h3>항목 계층</h3><span class="panel__note" id="outline-note">—</span></div>
+      <ol class="outline" id="outline-body"></ol>
+      <ul class="vs-legend">
+        <li data-k="ok"><i></i>단계·순서 정상</li>
+        <li data-k="skip"><i></i>단계 건너뜀</li>
+        <li data-k="order"><i></i>순서 어긋남</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="sentences" class="sec sec--alt" aria-labelledby="sentences-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 문장</p>
+      <h2 id="sentences-title">한 줄이 길면 뜻이 흐려진다</h2>
+      <p class="sec__lede">개조식으로 쓰면 한 문장이 짧아집니다. 이 도구는 공백을 뺀 80자를 넘는 문장과 상투어(‘것으로 사료됨’, ‘되어짐’, ‘에 의해’, ‘하고자 함’)를 짚습니다. 80자 기준은 법령이 아니라 이 도구의 실무 기준입니다.</p>
+    </div>
+    <div class="panel">
+      <div class="panel__head"><h3>줄마다의 길이</h3><span class="panel__note" id="sentence-note">—</span></div>
+      <div class="vs-chart" id="sentence-body" aria-live="polite"></div>
+      <ul class="vc-kpis">
+        <li><b id="k-lines">0</b><span>본문 줄</span></li>
+        <li><b id="k-long">0</b><span>80자 초과</span></li>
+        <li><b id="k-items">0</b><span>항목 수</span></li>
+        <li><b id="k-chars">0</b><span>글자</span></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>고친 미리보기</h3><span class="panel__note" id="fixed-note">—</span></div>
+      <label class="visually-hidden" for="fixed-text">고친 미리보기</label>
+      <textarea id="fixed-text" cols="120" rows="16" spellcheck="false" readonly></textarea>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-fixed" type="button">미리보기 복사</button>
+        <button class="btn small ghost" id="download-fixed" type="button">TXT 저장</button>
+      </div>
+      <p class="hint" id="fixed-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="fixes" class="sec" aria-labelledby="fixes-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 할 일</p>
+      <h2 id="fixes-title">결재 전에 고칠 세 가지</h2>
+      <p class="sec__lede">점수를 가장 많이 잃은 신호부터 정합니다. 확인이 끝나면 그 자리에 무엇을 적을지 함께 남깁니다.</p>
+    </div>
+    <div class="fixes" id="fix-cards"></div>
+    <div class="panel">
+      <div class="panel__head"><h3>남은 확인 목록</h3><span class="panel__note" id="fix-note">—</span></div>
+      <ol class="report" id="fix-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec sec--alt" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 점검표</p>
+      <h2 id="report-title">숫자에 근거를 붙여</h2>
+      <p class="sec__lede">문장마다 그 숫자가 나온 조건(줄 수·항목 수·규정 조항)을 함께 적습니다. 이 점검표는 문서의 내용이나 결재를 대신하지 않습니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">07 — 규칙</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>규정이 정한 것</h3>
+        <p>항목 부호는 상위부터 1., 가., 1), 가), (1), (가), ①, ㉮ 순서로 표시합니다(「행정업무의 운영 및 혁신에 관한 규정 시행규칙」 제2조①). 날짜는 연·월·일 글자를 생략하고 그 자리에 온점을 찍어 2026. 12. 9.처럼 쓰며(같은 규정 제7조⑤), 금액은 아라비아 숫자 뒤에 괄호로 한글을 병기합니다(시행규칙 제2조②). 기안문은 두문·본문·결문으로 구성하고 본문 끝에 끝 표시를 합니다(시행규칙 제4조).</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>이 도구가 정한 것</h3>
+        <p>80자 문장 길이, 상투어 목록, 반복 어구 기준은 법령이 아니라 이 도구의 실무 기준입니다. 기관마다 서식·문구가 다를 수 있으므로 화면에 적힌 근거를 보고 담당자가 조정합니다. 문서 내용의 사실 여부, 결재 절차, 법적 효력은 판단하지 않습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>문서는 남지 않는다</h3>
+        <p>붙여넣은 문서는 브라우저 안에서만 읽고, 점검이 끝나면 아무것도 저장하지 않습니다. 내려받는 미리보기·점검표는 사용자가 직접 저장할 때만 만들어집니다. 표본은 가상 기관(한빛시)의 가상 문서입니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f3d5c" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p>문서가 5줄보다 적으면 점수를 40 이하로 제한합니다. 한글 파일(.hwp)은 지원하지 않으므로 본문을 복사해 붙여넣어 주세요. 고친 미리보기는 날짜·시각·부호·띄어쓰기만 기계적으로 바로잡은 것이며, 항목 순서·붙임·문장은 사람이 고쳐야 합니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Formcheck</strong>
+        <p>기안문·시행문의 서식과 표기를 줄 번호로 짚고 고친 미리보기와 점검표를 만드는 정적 페이지입니다. 문서를 고치거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/formcheck">GitHub 저장소</a>
+        <a href="https://github.com/changgi/formcheck/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/formcheck/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 규칙</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음(no server)</span>
+      <span>버전 v1.0.0 · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#f7e0dc;color:#6f241c">이 도구는 브라우저에서 문서를 읽습니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261209a"></script>
+</body>
+</html>

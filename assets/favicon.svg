@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Formcheck">
+<rect width="64" height="64" rx="13" fill="#1f3d5c"/>
+<rect x="15" y="12" width="30" height="40" fill="#fcfcfa"/>
+<rect x="15" y="16" width="30" height="4" fill="#9db4ca"/>
+<path d="M20 28h20M20 34h20M20 40h12" stroke="#969894" stroke-width="1.6"/>
+<path d="M42 44l6-6" stroke="#b03a2e" stroke-width="3" stroke-linecap="round"/>
+</svg>
