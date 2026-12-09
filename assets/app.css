@@ -835,3 +835,8 @@ body {
 .vs-legend li[data-k="ok"] i { background: #2f6b4f; }
 .vs-legend li[data-k="skip"] i { background: #7a5a12; }
 .vs-legend li[data-k="order"] i { background: #b03a2e; }
+
+/* 표본 카드의 여덟 신호 — 색을 낮춰 표를 가리지 않게. */
+.specimen .axis-mini { font-size: 11.5px; gap: 4px 10px; }
+.specimen .axis-mini li, .specimen .axis-mini li[data-on="0"] { color: var(--muted); }
+.specimen .axis-mini i, .specimen .axis-mini li[data-on="0"] i { background: var(--rule); opacity: 1; }

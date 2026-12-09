@@ -52,7 +52,7 @@ def main() -> int:
 
         page.click('.seg[data-sev="high"]')
         page.wait_for_timeout(200)
-        check("높음 필터 4건", page.locator("#findings li").count() == 4, str(page.locator("#findings li").count()))
+        check("높음 필터 1건", page.locator("#findings li").count() == 1, str(page.locator("#findings li").count()))
         page.click('.seg[data-sev="all"]')
 
         fixed = page.locator("#fixed-text").input_value()
@@ -60,7 +60,7 @@ def main() -> int:
 
         page.click("#sample-clean")
         page.wait_for_function("parseFloat(document.querySelector('#score').textContent) >= 99.9", timeout=20000)
-        check("정리된 대장 A+", page.inner_text("#grade") == "A+", page.inner_text("#score"))
+        check("정리된 문서 A+", page.inner_text("#grade") == "A+", page.inner_text("#score"))
 
         with page.expect_download(timeout=20000) as dl:
             page.click("#export-md")
